@@ -12,8 +12,10 @@ HTML Timeline Generator - A TypeScript module that generates HTML table-based ti
 ## Build
 To compile TypeScript to JavaScript:
 ```bash
-npx tsc html-timeline.ts --outDir . --declaration --module ES2020 --target ES2020 --moduleResolution node --esModuleInterop --strict
+npx tsc html-timeline.ts --outDir . --declaration --module ES2022 --target ES2022 --moduleResolution bundler --esModuleInterop --strict --skipLibCheck
+npx prettier --write html-timeline.js html-timeline.d.ts
 ```
+ES2022 is needed for `Array.prototype.at()`; the Prettier pass keeps the diff to the lines you changed.
 **Important:** Never edit `html-timeline.js` directly. Always edit `html-timeline.ts` and compile.
 
 ## Architecture

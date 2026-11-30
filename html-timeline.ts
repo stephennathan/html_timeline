@@ -67,6 +67,11 @@ export interface TimelineGroup {
   className?: string;
   /** Custom inline styles */
   style?: string;
+  /**
+   * Optional link for the group label. Only same-origin paths (`/…`) and
+   * http(s) URLs are rendered as links; anything else is shown as plain text.
+   */
+  href?: string;
 }
 
 /** Label position behavior for items extending past timeline end */
@@ -799,6 +804,11 @@ function escapeAttribute(value: string | number): string {
   return he.escape(String(value));
 }
 
+/** Same-origin path or http(s) URL — never `javascript:`, `data:` or `//host`. */
+function isSafeHref(href: string): boolean {
+  return /^(\/(?![/\\])|https?:\/\/)/i.test(href);
+}
+
 function renderItemBar(
   span: ItemSpan,
   timeCells: TimeCell[],
@@ -936,7 +946,12 @@ function renderGroupRow(
   // Group label cell
   if (showGroupLabels) {
     const labelStyle = group.style ? ` style="${escapeAttribute(group.style)}"` : '';
-    cells += `<td class="${cls(prefix, 'group-label')}${groupClass}"${labelStyle}>${escapeHtml(group.content)}</td>`;
+    const label = escapeHtml(group.content);
+    const labelContent =
+      group.href && isSafeHref(group.href)
+        ? `<a class="${cls(prefix, 'group-link')}" href="${escapeAttribute(group.href)}">${label}</a>`
+        : label;
+    cells += `<td class="${cls(prefix, 'group-label')}${groupClass}"${labelStyle}>${labelContent}</td>`;
   }
 
   // Data cells
@@ -1269,6 +1284,16 @@ export function getTimelineStyles(prefix = 'tl'): string {
   overflow: hidden;
   text-overflow: ellipsis;
   color: #24292f;
+}
+
+.${prefix}-group-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.${prefix}-group-link:hover {
+  color: #0550ae;
+  text-decoration: underline;
 }
 
 /* Rows */

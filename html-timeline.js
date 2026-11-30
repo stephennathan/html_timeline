@@ -492,6 +492,10 @@ function escapeHtml(text) {
 function escapeAttribute(value) {
   return he.escape(String(value));
 }
+/** Same-origin path or http(s) URL — never `javascript:`, `data:` or `//host`. */
+function isSafeHref(href) {
+  return /^(\/(?![/\\])|https?:\/\/)/i.test(href);
+}
 function renderItemBar(span, timeCells, stackDepth, prefix) {
   const { item } = span;
   const classes = [cls(prefix, 'item'), cls(prefix, `item--${item.type}`)];
@@ -587,7 +591,12 @@ function renderGroupRow(group, spans, timeCells, options, rowIndex, timelineWidt
   // Group label cell
   if (showGroupLabels) {
     const labelStyle = group.style ? ` style="${escapeAttribute(group.style)}"` : '';
-    cells += `<td class="${cls(prefix, 'group-label')}${groupClass}"${labelStyle}>${escapeHtml(group.content)}</td>`;
+    const label = escapeHtml(group.content);
+    const labelContent =
+      group.href && isSafeHref(group.href)
+        ? `<a class="${cls(prefix, 'group-link')}" href="${escapeAttribute(group.href)}">${label}</a>`
+        : label;
+    cells += `<td class="${cls(prefix, 'group-label')}${groupClass}"${labelStyle}>${labelContent}</td>`;
   }
   // Data cells
   for (let index = 0; index < timeCells.length; index++) {
@@ -862,6 +871,16 @@ export function getTimelineStyles(prefix = 'tl') {
   overflow: hidden;
   text-overflow: ellipsis;
   color: #24292f;
+}
+
+.${prefix}-group-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.${prefix}-group-link:hover {
+  color: #0550ae;
+  text-decoration: underline;
 }
 
 /* Rows */

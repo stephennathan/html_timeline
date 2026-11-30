@@ -54,6 +54,11 @@ export interface TimelineGroup {
   className?: string;
   /** Custom inline styles */
   style?: string;
+  /**
+   * Optional link for the group label. Only same-origin paths (`/…`) and
+   * http(s) URLs are rendered as links; anything else is shown as plain text.
+   */
+  href?: string;
 }
 /** Label position behavior for items extending past timeline end */
 export type LabelPosition = 'auto' | 'right';
